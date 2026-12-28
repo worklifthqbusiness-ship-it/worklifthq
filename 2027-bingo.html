@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkliftHQ | Interactive 2027 New Year Resolution Bingo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#080b10; --surface:#111724; --border:rgba(255,255,255,0.1);
+      --border-gold:rgba(245,158,11,0.45); --gold:#f59e0b; --gold-light:#fde68a;
+      --emerald:#10b981; --text:#f9fafb; --muted:#9ca3af;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; min-height:100vh; }
+    .topbar { border-bottom:1px solid var(--border); background:rgba(8,11,16,0.92); position:sticky; top:0; z-index:40; backdrop-filter:blur(10px); }
+    .container { max-width:980px; margin:0 auto; padding:0 18px; }
+    .nav { display:flex; align-items:center; justify-content:space-between; height:64px; gap:10px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:9px; text-decoration:none; color:#fff; font-weight:800; font-size:18px; }
+    .brand .gold { color:var(--gold); }
+    .actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-top { background:var(--surface); color:#e5e7eb; border:1px solid var(--border); border-radius:9px; padding:7px 13px; font-size:12.5px; font-weight:600; text-decoration:none; cursor:pointer; }
+    .btn-top:hover { border-color:var(--border-gold); color:#fff; }
+    .btn-print { background:linear-gradient(135deg,#fde68a,#f59e0b); color:#080b10; border:none; font-weight:700; }
+    .hero { text-align:center; padding:30px 0 18px; }
+    .hero h1 { font-size:clamp(26px,4vw,38px); font-weight:900; letter-spacing:-0.02em; margin-bottom:6px; }
+    .hero p { color:var(--muted); font-size:14.5px; }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:18px; }
+    .pills { display:flex; flex-wrap:wrap; gap:7px; }
+    .pill { background:#0c111b; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:6px 13px; font-size:12.5px; font-weight:600; cursor:pointer; }
+    .pill.active { background:linear-gradient(135deg,#fde68a,#f59e0b); color:#080b10; border-color:transparent; font-weight:700; }
+    .right-ctrl { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .score-pill { font-size:12.5px; font-weight:700; color:#6ee7b7; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:999px; padding:6px 12px; }
+    .board-wrap { background:var(--surface); border:1px solid var(--border-gold); border-radius:18px; padding:18px; }
+    .board-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+    .board-title { font-size:16px; font-weight:800; color:var(--gold-light); letter-spacing:0.04em; text-transform:uppercase; }
+    .edit-hint { font-size:12px; color:var(--muted); }
+    .bingo-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+    .cell {
+      background:#0b1019; border:1px solid var(--border); border-radius:12px;
+      min-height:92px; padding:10px 8px; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; text-align:center; gap:6px;
+      cursor:pointer; position:relative; transition:0.16s ease; user-select:none;
+    }
+    .cell:hover { border-color:var(--border-gold); }
+    .cell.done { background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.65); }
+    .cell.free { background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.6); }
+    .cell-text { font-size:12.5px; font-weight:600; color:#f3f4f6; line-height:1.35; outline:none; width:100%; }
+    .cell.done .cell-text { color:#a7f3d0; text-decoration:line-through; }
+    .cell.free .cell-text { color:#fde68a; font-weight:800; }
+    .check-badge { font-size:11px; font-weight:800; color:#34d399; }
+    .edit-btn { position:absolute; top:5px; right:6px; font-size:10px; color:#6b7280; background:transparent; border:none; cursor:pointer; }
+    .edit-btn:hover { color:#fde68a; }
+    .bingo-banner { display:none; margin-top:14px; text-align:center; padding:10px; border-radius:10px; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:800; font-size:14px; }
+    .wl-cross-hub { margin-top:34px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .wl-cross-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .wl-cross-card:hover { border-color:var(--border-gold); }
+    .wl-cross-tag { display:inline-block; font-size:11px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(245,158,11,0.12); color:var(--gold-light); border:1px solid rgba(245,158,11,0.3); margin-bottom:8px; }
+    .wl-cross-tag.green { background:rgba(16,185,129,0.12); color:#6ee7b7; border-color:rgba(16,185,129,0.35); }
+    .wl-cross-card h3 { font-size:16px; font-weight:800; margin-bottom:4px; }
+    .wl-cross-card p { font-size:13px; color:var(--muted); }
+    .wl-cross-cta { font-size:13px; font-weight:700; color:var(--gold-light); }
+    .wl-cross-card.green-card .wl-cross-cta { color:#6ee7b7; }
+    footer { text-align:center; padding:28px 0 38px; font-size:12.5px; color:var(--muted); }
+    @media (max-width:680px) {
+      .bingo-grid { gap:5px; }
+      .cell { min-height:74px; padding:6px 4px; }
+      .cell-text { font-size:10.5px; }
+    }
+    @media print {
+      .topbar, .controls, .wl-cross-hub, .edit-btn, .edit-hint, footer { display:none !important; }
+      body { background:#fff !important; color:#111 !important; }
+      .board-wrap { background:#fff !important; border:2px solid #111 !important; }
+      .board-title { color:#111 !important; }
+      .cell { background:#fff !important; border:1px solid #333 !important; min-height:110px; }
+      .cell-text { color:#111 !important; text-decoration:none !important; font-size:12px !important; }
+      .cell.done { background:#ecfdf5 !important; }
+      .cell.free { background:#fef3c7 !important; }
+    }
+  </style>
+</head>
+<body data-wlhq-tool="bingo-2027">
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="./home.html">
+        <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="wlGrad" x1="10" y1="50" x2="54" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#d97706"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="#0c1018" stroke="url(#wlGrad)" stroke-width="2.5"/>
+          <path d="M16 44L27 23L35 37L47 18" stroke="url(#wlGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="48" cy="18" r="4.2" fill="#10b981"/>
+        </svg>
+        <span>Worklift<span class="gold">HQ</span></span>
+      </a>
+      <div class="actions">
+        <a class="btn-top btn-nav-extra" href="./home.html">Home</a>
+        <a class="btn-top btn-nav-extra" href="https://worklifthq.blogspot.com/" target="_blank" rel="noopener">Guides ↗</a>
+        <button class="btn-top" onclick="shuffleBoard()">Shuffle</button>
+        <button class="btn-top btn-print" onclick="window.print()">Save as PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>2027 New Year Resolution Bingo</h1>
+      <p>Click any square to mark a win • Click ✎ to customize • Auto-saves right in your browser.</p>
+    </section>
+
+    <section class="controls">
+      <div class="pills" id="themePills"></div>
+      <div class="right-ctrl">
+        <span class="score-pill" id="scorePill">1 / 25 Done</span>
+        <button class="btn-top" onclick="resetChecks()">Reset Checks</button>
+      </div>
+    </section>
+
+    <section class="board-wrap">
+      <div class="board-header">
+        <div class="board-title" id="boardLabel">2027 MIX &amp; MATCH BINGO</div>
+        <div class="edit-hint">Tip: Click “Save as PDF” for a clean printable sheet</div>
+      </div>
+      <div class="bingo-grid" id="bingoGrid"></div>
+      <div class="bingo-banner" id="bingoBanner">BINGO! You hit 5 in a row for 2027!</div>
+    </section>
+
+    <section class="wl-cross-hub" data-wlhq-hub="tool" aria-label="More WorkliftHQ resources"></section>
+  </main>
+
+  <footer>© 2026 WorkliftHQ — Click “Save as PDF” above to print or keep your permanent 2027 Bingo sheet.</footer>
+
+  <script>
+    const KEY = "wlhq_2027_bingo_state_v1";
+    const PACKS = {
+      "Mix (Best)": [
+        "Read 12 books this year","Do a 15-min Sunday reset","Cancel 2 unused apps","Learn 1 practical AI skill",
+        "No-spend weekend","Walk 8,000 steps 7 days straight","Update my resume / LinkedIn","Cook at home 5 days in a row",
+        "Reach Inbox Zero once","Sleep before 11 PM for a week","Save 10% of one paycheck","Finish 1 online mini-course",
+        "Start a tiny side project","Unfollow 20 draining accounts","Write 3 goals for Q1","Drink 2L water daily for a week",
+        "Clean phone photos & files","Ask for feedback at work","Try 1 new healthy recipe","Digital detox for 1 full Sunday",
+        "Plan a guilt-free rest day","Automate 1 boring weekly task","Take a solo coffee date","Organize my desk completely"
+      ],
+      "Reading & Growth": [
+        "Read 12 books in 2027","Finish a 400+ page book","Read 1 biography","Listen to 3 audiobooks",
+        "Visit a local library","Read outside in a park","Write a 3-line review per book","Start a book journal",
+        "Re-read an old favorite","Swap a book with a friend","Read 20 pages before bed","Try a new genre",
+        "Read 1 career skill book","Read 1 fiction bestseller","Read 1 science/tech book","Zero phone for 30 min reading",
+        "Organize my bookshelf","Build a 2027 reading list","Read on a rainy afternoon","Finish a book in 1 weekend",
+        "Gift a favorite book","Highlight & keep favorite quotes","Join a reading challenge","Read every morning for 7 days"
+      ],
+      "Career & Money": [
+        "Audit all subscriptions","Build a simple monthly budget","Save an emergency buffer","Tailor resume with AI",
+        "Optimize LinkedIn headline","Learn 1 high-income AI tool","Track spending for 30 days","Apply to 5 stretch roles",
+        "Negotiate or pitch higher rate","Build 1 portfolio project","Reach out to 3 mentors","Zero takeout for 1 week",
+        "Clear 1 debt or bill","Learn keyboard shortcuts","Set quarterly career goals","Inbox Zero before Friday",
+        "Back up all important files","Practice 5 interview answers","Sell 3 unused items online","Review income goals in Q2",
+        "Create a Sunday work plan","Take 1 real paid-time-off day","Automate monthly savings","Celebrate a real work win"
+      ],
+      "Calm & Habits": [
+        "Sleep by 11 PM for 7 days","Morning walk before phone","15-min daily stretch","Drink water before coffee",
+        "Journal 3 lines nightly","1 full screen-free evening","Declutter bedroom closet","Try a new hobby class",
+        "No caffeine after 2 PM","5 minutes of quiet breathing","Cook a comforting homemade meal","Call a friend just to talk",
+        "Watch a sunset outside","Say no to 1 draining plan","Change sheets every Sunday","Take a long relaxing bath/shower",
+        "Create a cozy reading corner","Delete 5 distracting apps","Plan a weekend mini-trip","Spend 1 hour in nature",
+        "Do a 15-min home reset","Mute non-urgent notifications","Write a gratitude list of 10","Keep a calm Sunday morning"
+      ]
+    };
+
+    let state = { theme: "Mix (Best)", items: [], checked: {} };
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (saved && saved.items && saved.items.length === 25) state = saved;
+    } catch (e) {}
+
+    function makeItems(theme) {
+      const pool = PACKS[theme].slice(0, 24);
+      pool.splice(12, 0, "★ FREE SPACE (2027 WIN)");
+      return pool;
+    }
+    if (state.items.length !== 25) {
+      state.items = makeItems(state.theme);
+      state.checked = { 12: true };
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function checkBingo() {
+      const c = state.checked;
+      const lines = [
+        [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+        [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+        [0,6,12,18,24],[4,8,12,16,20]
+      ];
+      return lines.some(l => l.every(i => !!c[i]));
+    }
+
+    function render() {
+      document.getElementById("boardLabel").textContent = "2027 " + state.theme.toUpperCase() + " BINGO";
+      const pills = document.getElementById("themePills");
+      pills.innerHTML = "";
+      Object.keys(PACKS).forEach(name => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill" + (state.theme === name ? " active" : "");
+        b.textContent = name;
+        b.onclick = () => {
+          state.theme = name;
+          state.items = makeItems(name);
+          state.checked = { 12: true };
+          save(); render();
+        };
+        pills.appendChild(b);
+      });
+
+      const grid = document.getElementById("bingoGrid");
+      grid.innerHTML = "";
+      let doneCount = 0;
+      state.items.forEach((txt, idx) => {
+        const isFree = idx === 12;
+        const isDone = !!state.checked[idx];
+        if (isDone) doneCount++;
+        const cell = document.createElement("div");
+        cell.className = "cell" + (isFree ? " free" : "") + (isDone ? " done" : "");
+        cell.onclick = (e) => {
+          if (e.target.classList.contains("edit-btn")) return;
+          state.checked[idx] = !state.checked[idx];
+          save(); render();
+        };
+        if (!isFree) {
+          const eb = document.createElement("button");
+          eb.type = "button";
+          eb.className = "edit-btn";
+          eb.title = "Edit goal";
+          eb.textContent = "✎";
+          eb.onclick = (e) => {
+            e.stopPropagation();
+            const val = prompt("Edit this 2027 Bingo goal:", state.items[idx]);
+            if (val && val.trim()) { state.items[idx] = val.trim(); save(); render(); }
+          };
+          cell.appendChild(eb);
+        }
+        const span = document.createElement("div");
+        span.className = "cell-text";
+        span.textContent = txt;
+        cell.appendChild(span);
+        if (isDone && !isFree) {
+          const ok = document.createElement("span");
+          ok.className = "check-badge";
+          ok.textContent = "✓ DONE";
+          cell.appendChild(ok);
+        }
+        grid.appendChild(cell);
+      });
+
+      document.getElementById("scorePill").textContent = doneCount + " / 25 Done";
+      document.getElementById("bingoBanner").style.display = checkBingo() ? "block" : "none";
+    }
+
+    function shuffleBoard() {
+      const rest = state.items.filter((_, i) => i !== 12);
+      for (let i = rest.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      rest.splice(12, 0, state.items[12]);
+      state.items = rest;
+      state.checked = { 12: true };
+      save(); render();
+    }
+    function resetChecks() {
+      state.checked = { 12: true };
+      save(); render();
+    }
+    function goViaDirectLink(event, targetUrl){
+      if(event) event.preventDefault();
+      try{ window.open("https://uplcm.com/4/12518301", "_blank", "noopener,noreferrer"); }catch(e){}
+      setTimeout(function(){ window.location.href = targetUrl; }, 120);
+      return false;
+    }
+    render();
+  </script>
+  <script src="./hub-nav.js" defer></script>
+</body>
+</html>

@@ -55,6 +55,17 @@
       desc: "Compare 10 December 2026 launches by task or $0 free tier and copy 10 verified starter prompts instantly.",
       cta: "Open AI Switcher →",
       href: "./ai-stack.html"
+    },
+    {
+      id: "bingo-2027",
+      category: "Productivity",
+      tags: ["2027", "goals", "bingo", "habits", "new-year", "productivity"],
+      badge: "TOOL #04 • NEW YEAR 2027",
+      navLabel: "2027 Bingo",
+      title: "2027 New Year Resolution Bingo",
+      desc: "Turn boring resolutions into a custom 5×5 interactive Bingo board with presets, inline editing, live score & PDF print.",
+      cta: "Open 2027 Bingo →",
+      href: "./2027-reset.html"
     }
   ];
 
